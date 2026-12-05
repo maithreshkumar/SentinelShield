@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}SentinelShield — Test Application Workbench (/app){% endblock %}
+
+{% block content %}
+<section class="hero-card">
+  <div>
+    <h1>Local Test Application &amp; WAF Workbench</h1>
+    <p class="muted">
+      All routes under <code>/app/*</code> are protected by SentinelShield's sliding-window rate limiter
+      and 5-category signature inspection engine (SQL Injection, XSS, LFI, Directory Traversal, Command Injection).
+      Submit normal requests, test payloads, or repeated bursts via browser forms, presets, or <code>curl</code>.
+    </p>
+  </div>
+  <div class="hero-actions">
+    <a href="/dashboard" class="btn btn-primary">Open Live Dashboard</a>
+    <a href="/app/files/sample.txt" class="btn btn-secondary">Sample Virtual File</a>
+  </div>
+</section>
+
+<section class="card">
+  <h2>One-Click Attack &amp; Normal Payload Presets</h2>
+  <p class="muted">Click a preset to populate and submit a test request to the protected <code>/app/*</code> endpoints and inspect the WAF decision below.</p>
+  <div class="preset-grid">
+    <button type="button" class="btn btn-allow preset-btn" data-preset="normal">Normal Search</button>
+    <button type="button" class="btn btn-block preset-btn" data-preset="sqli">SQL Injection</button>
+    <button type="button" class="btn btn-block preset-btn" data-preset="xss">XSS Payload</button>
+    <button type="button" class="btn btn-block preset-btn" data-preset="lfi">LFI (/etc/passwd)</button>
+    <button type="button" class="btn btn-block preset-btn" data-preset="traversal">Directory Traversal</button>
+    <button type="button" class="btn btn-block preset-btn" data-preset="cmdi">Command Injection</button>
+    <button type="button" class="btn btn-warn preset-btn" data-preset="bruteforce">Brute-Force Burst (6x)</button>
+  </div>
+</section>
+
+<section class="workbench-grid">
+  <article class="card">
+    <h3>Search Endpoint (<code>GET /app/search</code>)</h3>
+    <form id="form-search" class="wb-form" action="/app/search" method="get" data-mode="query">
+      <label for="search-q">Query (<code>q</code>)</label>
+      <input id="search-q" name="q" type="text" value="waf" placeholder="Search modules or test SQLi/XSS...">
+      <button type="submit" class="btn btn-primary">Send GET /app/search</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <h3>Virtual File Viewer (<code>GET /app/file</code>)</h3>
+    <form id="form-file" class="wb-form" action="/app/file" method="get" data-mode="query">
+      <label for="file-name">Filename (<code>name</code>)</label>
+      <input id="file-name" name="name" type="text" value="readme.txt" placeholder="readme.txt or ../../etc/passwd">
+      <button type="submit" class="btn btn-primary">Send GET /app/file</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <h3>Diagnostic Ping (<code>POST /app/tools/ping</code>)</h3>
+    <form id="form-ping" class="wb-form" action="/app/tools/ping" method="post" data-mode="form">
+      <label for="ping-host">Target Host (<code>host</code>)</label>
+      <input id="ping-host" name="host" type="text" value="127.0.0.1" placeholder="127.0.0.1 or 127.0.0.1; id">
+      <button type="submit" class="btn btn-primary">Send POST /app/tools/ping</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <h3>Login Endpoint (<code>POST /app/login</code>)</h3>
+    <form id="form-login" class="wb-form" action="/app/login" method="post" data-mode="json">
+      <label for="login-username">Username</label>
+      <input id="login-username" name="username" type="text" value="student">
+      <label for="login-password">Password</label>
+      <input id="login-password" name="password" type="password" value="lab-pass">
+      <button type="submit" class="btn btn-primary">Send POST /app/login</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <h3>Comment Endpoint (<code>POST /app/comment</code>)</h3>
+    <form id="form-comment" class="wb-form" action="/app/comment" method="post" data-mode="json">
+      <label for="comment-author">Author</label>
+      <input id="comment-author" name="author" type="text" value="alice">
+      <label for="comment-text">Comment</label>
+      <textarea id="comment-text" name="comment" rows="2">Inspecting HTTP surfaces safely.</textarea>
+      <button type="submit" class="btn btn-primary">Send POST /app/comment</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <h3>Raw Echo Endpoint (<code>POST /app/echo</code>)</h3>
+    <form id="form-echo" class="wb-form" action="/app/echo" method="post" data-mode="raw">
+      <label for="echo-payload">Raw Body</label>
+      <textarea id="echo-payload" name="payload" rows="2">hello sentinelshield</textarea>
+      <button type="submit" class="btn btn-primary">Send POST /app/echo</button>
+    </form>
+  </article>
+</section>
+
+<section class="card">
+  <div class="section-header">
+    <h2>Live WAF Decision &amp; Response Inspector</h2>
+    <span id="wb-status-pill" class="pill pill-neutral">Ready</span>
+  </div>
+  <pre id="wb-output" class="code-output">Submit any form or preset above to inspect HTTP status, WAF decision, matched surface, and JSON response.</pre>
+</section>
+
+<section class="card">
+  <h2>Example <code>curl</code> Commands</h2>
+  <pre class="code-output">curl -s "http://127.0.0.1:8000/app/search?q=waf"
+curl -i "http://127.0.0.1:8000/app/search?q=' OR 1=1--"
+curl -i "http://127.0.0.1:8000/app/comment" -H "Content-Type: application/json" -d '{"author":"bob","comment":"&lt;script&gt;alert(1)&lt;/script&gt;"}'
+curl -i "http://127.0.0.1:8000/app/file?name=../../etc/passwd"
+curl -i -X POST "http://127.0.0.1:8000/app/tools/ping" -d "host=127.0.0.1; id"</pre>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var outputEl = document.getElementById("wb-output");
+  var pillEl = document.getElementById("wb-status-pill");
+
+  function setStatus(status, text) {
+    pillEl.textContent = text;
+    pillEl.className = "pill";
+    if (status >= 200 && status < 300) {
+      pillEl.classList.add("pill-allow");
+    } else if (status === 403 || status === 429) {
+      pillEl.classList.add("pill-block");
+    } else {
+      pillEl.classList.add("pill-neutral");
+    }
+  }
+
+  async function submitTarget(url, options) {
+    setStatus(0, "Sending...");
+    try {
+      var resp = await fetch(url, options);
+      var raw = await resp.text();
+      var formatted = raw;
+      try {
+        formatted = JSON.stringify(JSON.parse(raw), null, 2);
+      } catch (_err) {
+        formatted = raw;
+      }
+      setStatus(resp.status, "HTTP " + resp.status);
+      outputEl.textContent = resp.status + " " + resp.statusText + " (" + url + ")\n\n" + formatted;
+    } catch (err) {
+      setStatus(0, "Network Error");
+      outputEl.textContent = String(err);
+    }
+  }
+
+  document.querySelectorAll(".wb-form").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var mode = form.getAttribute("data-mode");
+      var action = form.getAttribute("action");
+      var data = new FormData(form);
+
+      if (mode === "query") {
+        var params = new URLSearchParams();
+        data.forEach(function (v, k) { params.append(k, String(v)); });
+        submitTarget(action + "?" + params.toString(), { method: "GET" });
+        return;
+      }
+      if (mode === "json") {
+        var obj = {};
+        data.forEach(function (v, k) { obj[k] = String(v); });
+        submitTarget(action, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(obj)
+        });
+        return;
+      }
+      if (mode === "raw") {
+        submitTarget(action, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: String(data.get("payload") || "")
+        });
+        return;
+      }
+      var bodyParams = new URLSearchParams();
+      data.forEach(function (v, k) { bodyParams.append(k, String(v)); });
+      submitTarget(action, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: bodyParams.toString()
+      });
+    });
+  });
+
+  var presets = {
+    normal: function () {
+      document.getElementById("search-q").value = "waf";
+      submitTarget("/app/search?q=waf", { method: "GET" });
+    },
+    sqli: function () {
+      var payload = "' OR 1=1--";
+      document.getElementById("search-q").value = payload;
+      submitTarget("/app/search?q=" + encodeURIComponent(payload), { method: "GET" });
+    },
+    xss: function () {
+      var payload = "<script>alert(1)<" + "/script>";
+      document.getElementById("comment-text").value = payload;
+      submitTarget("/app/comment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ author: "tester", comment: payload })
+      });
+    },
+    lfi: function () {
+      var payload = "../../etc/passwd";
+      document.getElementById("file-name").value = payload;
+      submitTarget("/app/file?name=" + encodeURIComponent(payload), { method: "GET" });
+    },
+    traversal: function () {
+      var payload = "../../../some/dir/readme.txt";
+      document.getElementById("file-name").value = payload;
+      submitTarget("/app/file?name=" + encodeURIComponent(payload), { method: "GET" });
+    },
+    cmdi: function () {
+      var payload = "127.0.0.1; cat /etc/passwd";
+      document.getElementById("ping-host").value = payload;
+      submitTarget("/app/tools/ping", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "host=" + encodeURIComponent(payload)
+      });
+    },
+    bruteforce: async function () {
+      var lines = [];
+      for (var i = 1; i <= 6; i += 1) {
+        var r = await fetch("/app/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: "admin", password: "wrong" })
+        });
+        var txt = await r.text();
+        lines.push("Attempt #" + i + " -> HTTP " + r.status + ": " + txt);
+        setStatus(r.status, "Burst " + i + "/6 (HTTP " + r.status + ")");
+      }
+      outputEl.textContent = lines.join("\n");
+    }
+  };
+
+  document.querySelectorAll(".preset-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-preset");
+      if (presets[key]) {
+        presets[key]();
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

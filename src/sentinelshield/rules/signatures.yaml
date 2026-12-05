@@ -1,0 +1,213 @@
+version: 1
+rules:
+  # --- SQL INJECTION ---
+  - rule_id: SQLI-001
+    name: SQL Union Select Injection
+    category: SQL_INJECTION
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)\bunion\s+(?:all\s+)?select\b'
+    default_action: block
+    description: Detects UNION SELECT and UNION ALL SELECT query concatenation attempts.
+
+  - rule_id: SQLI-002
+    name: SQL Boolean Tautology Injection
+    category: SQL_INJECTION
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:(?:\x27|"|`|\))\s*(?:or|and)\s+(?:\(\s*)*(?:[\x27"\d]+\s*=\s*[\x27"\d]+|[a-z_][a-z0-9_]*\s*=\s*[a-z_][a-z0-9_]*|true\b|false\b)|\b\d+\s+(?:or|and)\s+(?:\(\s*)*(\d+)\s*=\s*\1\b)'
+    default_action: block
+    description: Detects quote/parenthesis or numeric boolean tautologies such as OR 1=1 or OR a=a.
+
+  - rule_id: SQLI-003
+    name: SQL Statement Stacking & Destructive DML/DDL
+    category: SQL_INJECTION
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:;\s*(?:select|insert|update|delete|drop|alter|truncate|create|exec|execute|union)\b(?!\s*=)|\b(?:drop\s+(?:table|database)|truncate\s+table|delete\s+from|insert\s+into\s+\w+\s+values|update\s+\w+\s+set)\b)'
+    default_action: block
+    description: Detects stacked SQL statements and destructive DDL/DML commands.
+
+  - rule_id: SQLI-004
+    name: SQL Comment Termination & Time-Based Blind Injection
+    category: SQL_INJECTION
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:[\x27"]\s*(?:--|#|/\*)|(?:sleep|benchmark|pg_sleep|waitfor\s+delay)\s*\(|/\*!\d*)'
+    default_action: block
+    description: Detects quote-comment SQL truncation, MySQL conditional comments, and time-delay functions.
+
+  - rule_id: SQLI-005
+    name: SQL Schema Enumeration & Select Clause Injection
+    category: SQL_INJECTION
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:\b(?:information_schema|sqlite_master|sysobjects|syscolumns|pg_catalog)\b|\b(?:extractvalue|updatexml|load_file|into\s+outfile|into\s+dumpfile|group_concat|char\s*\(\s*\d+(?:\s*,\s*\d+)*\s*\))\b|\bselect\s+(?:\*|distinct\b|all\b|top\s+\d+|count\s*\(|@@\w+|\w+\s*,\s*\w+)\s+from\b|\bselect\s+\w+\s+from\s+(?:users|accounts|admins|members|customers|sqlite_master|information_schema\.\w+|pg_\w+|mysql\.\w+)\b|(?:[\x27"(;]|\bunion\b)\s*select\b(?!\s*=))'
+    default_action: block
+    description: Detects SQL metadata table queries, extraction functions, and explicit SELECT-FROM patterns.
+
+  - rule_id: SQLI-006
+    name: Suspicious SQL Probing Clauses
+    category: SQL_INJECTION
+    severity: suspicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:\x27\s*;\s*$|\b(?:order\s+by\s+\d+\b|group\s+by\s+\d+\b|having\s+\d+\s*=\s*\d+\b|cast\s*\((?:(?!cast\s*\()[^\r\n]){1,120}\s+as\s+|convert\s*\((?:(?!convert\s*\()[^\r\n]){1,120},))'
+    default_action: allow
+    description: Flags ORDER BY / GROUP BY column-count enumeration and type-cast probes.
+
+  # --- CROSS-SITE SCRIPTING (XSS) ---
+  - rule_id: XSS-001
+    name: Script Tag Injection
+    category: XSS
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)<\s*(?:/\s*)?script\b[^<>]*>'
+    default_action: block
+    description: Detects opening or closing <script> tags across request surfaces.
+
+  - rule_id: XSS-002
+    name: HTML Event Handler Injection
+    category: XSS
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:<\s*[a-z][a-z0-9]*\b[^<>]*\bon(?:load|error|click|mouseover|mouseenter|focus|blur|input|change|submit|toggle|animationstart|pageshow)\s*=|(?:<\s*[a-z][a-z0-9]*\b[^<>]*|\s|[\x27"])\bon(?:error|load|mouseover|focus|click|toggle|animationstart)\s*=\s*(?:[\x27"]\s*)?(?:alert|confirm|prompt|eval|fetch|document\.|window\.|[a-z_$][\w$]*\s*\())'
+    default_action: block
+    description: Detects inline HTML/SVG event handlers such as onerror= or onload= executing JS.
+
+  - rule_id: XSS-003
+    name: Dangerous URI Scheme & Embedded Active Tag
+    category: XSS
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:(?:javascript|vbscript)\s*:|data\s*:\s*text/html|<\s*(?:iframe|svg|object|embed|math|base)\b[^<>]*(?:src|href|data|onload|onerror)\s*=)'
+    default_action: block
+    description: Detects javascript:/vbscript:/data:text/html URIs and active embedded HTML elements.
+
+  - rule_id: XSS-004
+    name: DOM Sink & Cookie Exfiltration Payload
+    category: XSS
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)\b(?:document\.cookie|document\.domain|document\.write|window\.location|eval\s*\(\s*(?:atob|unescape|String\.fromCharCode))\b'
+    default_action: block
+    description: Detects common browser DOM sinks and obfuscated eval() exfiltration calls.
+
+  - rule_id: XSS-005
+    name: Suspicious HTML Embed Tag or JS Dialog Call
+    category: XSS
+    severity: suspicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:<\s*(?:iframe|embed|object|applet|meta)\b[^<>]*>|\b(?:alert|confirm|prompt)\s*\([^()]*\))'
+    default_action: allow
+    description: Flags standalone embed tags or alert/confirm/prompt calls for review or strict blocking.
+
+  # --- LOCAL FILE INCLUSION (LFI) ---
+  - rule_id: LFI-001
+    name: Unix Sensitive System & Proc File Inclusion
+    category: LFI
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:/etc/(?:passwd|shadow|group|hosts|issue|motd|sudoers|ssh/sshd_config|nginx/nginx\.conf|apache2/apache2\.conf)|/proc/(?:self|\d+)/(?:environ|cmdline|fd|maps|status)|/var/log/(?:auth\.log|syslog|messages|apache2/|nginx/))'
+    default_action: block
+    description: Detects attempts to read Unix sensitive system, procfs, or log files.
+
+  - rule_id: LFI-002
+    name: Windows Sensitive System File Inclusion
+    category: LFI
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:[/\\](?:win\.ini|boot\.ini|system\.ini)|[a-z]:[/\\]windows[/\\](?:win\.ini|system32[/\\]drivers[/\\]etc[/\\]hosts|system32[/\\]config[/\\](?:sam|system))|[/\\]windows[/\\](?:win\.ini|system32[/\\]drivers[/\\]etc[/\\]hosts))'
+    default_action: block
+    description: Detects attempts to include Windows system files such as win.ini, boot.ini, or hosts.
+
+  - rule_id: LFI-003
+    name: Stream Wrapper & Null-Byte File Inclusion
+    category: LFI
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:\b(?:php|file|expect|zip|phar|glob|compress\.zlib)://|data://text/(?:plain|html)|(?<![^\s=&])[^\s=&]+\.(?:php|ini|conf|log|env|bak|sql)\x00)'
+    default_action: block
+    description: Detects PHP/stream wrappers (php://, file://, expect://) and null-byte extension truncation.
+
+  - rule_id: LFI-004
+    name: Suspicious Hidden Config or Credential File Probe
+    category: LFI
+    severity: suspicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:^|[/\\=])(?:\.env|\.htaccess|\.htpasswd|\.git/(?:config|head)|wp-config\.php|web\.config|id_rsa)\b'
+    default_action: allow
+    description: Flags probes targeting hidden dotfiles or application configuration files.
+
+  # --- DIRECTORY TRAVERSAL ---
+  - rule_id: TRAV-001
+    name: Dot-Dot-Slash Path Traversal Sequence
+    category: DIRECTORY_TRAVERSAL
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:\.\.[/\\]|[/\\]\.\.(?:$|[/\\;])|\.\.;[/\\]|(?<!\.)\.{3,}[/\\]{2,})'
+    default_action: block
+    description: Detects relative parent-directory traversal sequences (../, ..\, ..;/, ....//).
+
+  - rule_id: TRAV-002
+    name: Residual & Overlong Encoded Traversal
+    category: DIRECTORY_TRAVERSAL
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:%2e%2e(?:%2f|%5c|/|\x5c)|%2e%2e%2f|%2e%2e%5c|\.\.%c0%af|\.\.%c1%9c)'
+    default_action: block
+    description: Detects overlong UTF-8 and multi-encoded dot-dot-slash traversal patterns.
+
+  - rule_id: TRAV-003
+    name: Suspicious Standalone Parent-Directory Token
+    category: DIRECTORY_TRAVERSAL
+    severity: suspicious
+    targets: [url, query, headers, body]
+    pattern: '(?:^\.\.$|\.\.\s+[/\\])'
+    default_action: allow
+    description: Flags standalone '..' values or spaced dot-dot path probes.
+
+  # --- COMMAND INJECTION ---
+  - rule_id: CMDI-001
+    name: Shell Separator & OS Command Execution
+    category: COMMAND_INJECTION
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:[;|&`]|\|\||&&)\s*(?:(?:cat|ls|whoami|uname|pwd|hostname|ifconfig|ipconfig|netstat|ps|printenv|echo|bash|sh|zsh|dash|ksh|cmd(?:\.exe)?|powershell(?:\.exe)?|pwsh|nc|ncat|netcat|curl|wget|ping|nslookup|dig|traceroute|chmod|chown|rm|mv|cp|mkdir|kill|awk|sed|grep)\b(?!\s*=)|(?:id|env)\b(?=\s*(?:$|[;|&`\r\n-]))|(?:python[23]?|perl|ruby|php)\s+(?:-|/|[^\s;|&]+\.(?:py|pl|rb|php))|(?:dir|type|head|tail|find|touch|sleep)\s+(?:/|\\|\.\.?[/\\]|-\w|\d+|[a-z]:[/\\]|etc/|var/|tmp/))'
+    default_action: block
+    description: Detects chained shell metacharacters followed by OS commands without false-positiving on Cookie key=value syntax.
+
+  - rule_id: CMDI-002
+    name: Command Substitution & Subshell Execution
+    category: COMMAND_INJECTION
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:\$\(\s*[a-z_./\\][^\)]{0,120}\)|`[a-z_./\\][^`]{0,120}`|\$\{ifs\})'
+    default_action: block
+    description: Detects $() subshell execution, backtick command substitution, and ${IFS} separators.
+
+  - rule_id: CMDI-003
+    name: Newline Command & Shell Binary Invocation
+    category: COMMAND_INJECTION
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:[\r\n][^\S\r\n]*+(?:cat|ls|id|whoami|uname|bash|sh|curl|wget|nc|python|cmd|powershell)\b|/bin/(?:sh|bash|dash|nc|cat)\b|cmd\.exe\s*/[ck]\b|powershell(?:\.exe)?\s+-(?:e|enc|encodedcommand|c|command)\b)'
+    default_action: block
+    description: Detects newline-injected commands and direct /bin/sh, cmd.exe, or PowerShell invocations.
+
+  - rule_id: CMDI-004
+    name: Shell Redirection to System Paths
+    category: COMMAND_INJECTION
+    severity: malicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:>>?\s*/(?:etc|tmp|var|dev|proc)/|<\s*/(?:etc|proc)/|2>&1)'
+    default_action: block
+    description: Detects shell stream redirection targeting sensitive system or temporary paths.
+
+  - rule_id: CMDI-005
+    name: Suspicious Shell Pipe Utilities
+    category: COMMAND_INJECTION
+    severity: suspicious
+    targets: [url, query, headers, body]
+    pattern: '(?i)(?:;\s*(?!(?:secure|httponly|samesite|partitioned)\b)[a-z_]{2,15}\s*;|\|\s*(?:more|less|sort|tee|wc|xargs)\b|[;&|]\s*/(?:usr/)?bin/\w+)'
+    default_action: allow
+    description: Flags Unix pipe utilities and /bin/ binary probes chained with shell separators.

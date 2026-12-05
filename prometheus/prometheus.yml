@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: sentinelshield
+    metrics_path: /metrics
+    scrape_interval: 5s
+    static_configs:
+      # Containerized target matching the docker-compose service name and port 8000.
+      # For host-local Prometheus outside Docker, replace with "localhost:8000" or "host.docker.internal:8000".
+      - targets:
+          - sentinelshield:8000
+        labels:
+          service: sentinelshield

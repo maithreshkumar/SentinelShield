@@ -1,0 +1,317 @@
+{
+  "campaign_timestamp_start": "2026-12-04T16:30:01.867645Z",
+  "campaign_timestamp_end": "2026-12-04T16:30:02.138717Z",
+  "service": {
+    "status": "ok",
+    "service": "sentinelshield",
+    "version": "0.1.0",
+    "rules_loaded": 23
+  },
+  "total_requests": 76,
+  "allowed_requests": 48,
+  "blocked_requests": 28,
+  "malicious_requests": 28,
+  "suspicious_requests": 1,
+  "true_positives": 26,
+  "true_negatives": 44,
+  "false_positives": 2,
+  "false_negatives": 4,
+  "detection_accuracy": 92.11,
+  "precision_percent": 92.86,
+  "recall_percent": 86.67,
+  "f1_score_percent": 89.66,
+  "category_counts": {
+    "AUTOMATED_SCANNING": 1,
+    "BRUTE_FORCE": 1,
+    "COMMAND_INJECTION": 5,
+    "DIRECTORY_TRAVERSAL": 2,
+    "LFI": 3,
+    "RATE_LIMIT": 9,
+    "SQL_INJECTION": 4,
+    "XSS": 4
+  },
+  "surface_counts": {
+    "body": 5,
+    "headers": 4,
+    "none": 47,
+    "query": 7,
+    "rate_limiter": 11,
+    "url": 2
+  },
+  "classification_counts": {
+    "malicious": 28,
+    "normal": 47,
+    "suspicious": 1
+  },
+  "decision_counts": {
+    "allow": 48,
+    "block": 28
+  },
+  "flagged_ips": [
+    {
+      "source_ip": "203.0.113.10",
+      "status": "temporary_flagged",
+      "violation_count": 2,
+      "total_requests": 3,
+      "reasons": [
+        "SQL_INJECTION",
+        "SQL_INJECTION"
+      ],
+      "first_seen": "2026-12-04T16:30:01.918528Z",
+      "last_seen": "2026-12-04T16:30:01.924179Z",
+      "expires_at": "2026-12-04T16:32:01.921488Z"
+    },
+    {
+      "source_ip": "203.0.113.20",
+      "status": "temporary_flagged",
+      "violation_count": 2,
+      "total_requests": 2,
+      "reasons": [
+        "XSS",
+        "XSS"
+      ],
+      "first_seen": "2026-12-04T16:30:01.930127Z",
+      "last_seen": "2026-12-04T16:30:01.933203Z",
+      "expires_at": "2026-12-04T16:32:01.933203Z"
+    },
+    {
+      "source_ip": "203.0.113.30",
+      "status": "temporary_flagged",
+      "violation_count": 2,
+      "total_requests": 2,
+      "reasons": [
+        "LFI",
+        "LFI"
+      ],
+      "first_seen": "2026-12-04T16:30:01.939376Z",
+      "last_seen": "2026-12-04T16:30:01.953520Z",
+      "expires_at": "2026-12-04T16:32:01.953520Z"
+    },
+    {
+      "source_ip": "203.0.113.40",
+      "status": "temporary_flagged",
+      "violation_count": 2,
+      "total_requests": 2,
+      "reasons": [
+        "DIRECTORY_TRAVERSAL",
+        "DIRECTORY_TRAVERSAL"
+      ],
+      "first_seen": "2026-12-04T16:30:01.961082Z",
+      "last_seen": "2026-12-04T16:30:01.974800Z",
+      "expires_at": "2026-12-04T16:32:01.974800Z"
+    },
+    {
+      "source_ip": "203.0.113.50",
+      "status": "temporary_flagged",
+      "violation_count": 2,
+      "total_requests": 2,
+      "reasons": [
+        "COMMAND_INJECTION",
+        "COMMAND_INJECTION"
+      ],
+      "first_seen": "2026-12-04T16:30:01.978504Z",
+      "last_seen": "2026-12-04T16:30:01.982437Z",
+      "expires_at": "2026-12-04T16:32:01.982437Z"
+    },
+    {
+      "source_ip": "203.0.113.70",
+      "status": "temporary_flagged",
+      "violation_count": 1,
+      "total_requests": 7,
+      "reasons": [
+        "BRUTE_FORCE"
+      ],
+      "first_seen": "2026-12-04T16:30:02.012581Z",
+      "last_seen": "2026-12-04T16:30:02.032900Z",
+      "expires_at": "2026-12-04T16:32:02.026257Z"
+    },
+    {
+      "source_ip": "203.0.113.80",
+      "status": "temporary_flagged",
+      "violation_count": 1,
+      "total_requests": 9,
+      "reasons": [
+        "AUTOMATED_SCANNING"
+      ],
+      "first_seen": "2026-12-04T16:30:02.035789Z",
+      "last_seen": "2026-12-04T16:30:02.059616Z",
+      "expires_at": "2026-12-04T16:32:02.056684Z"
+    },
+    {
+      "source_ip": "203.0.113.90",
+      "status": "temporary_flagged",
+      "violation_count": 1,
+      "total_requests": 25,
+      "reasons": [
+        "RATE_LIMIT"
+      ],
+      "first_seen": "2026-12-04T16:30:02.062426Z",
+      "last_seen": "2026-12-04T16:30:02.138687Z",
+      "expires_at": "2026-12-04T16:32:02.126656Z"
+    }
+  ],
+  "alerts_count": 29,
+  "fp_examples": [
+    {
+      "event_id": "02c190b9-1733-417f-ae3d-58d5a2993cfa",
+      "label": "FP probe: benign English 'select all from the catalog'",
+      "source_ip": "198.51.100.30",
+      "method": "GET",
+      "path": "/app/search",
+      "query_string": "q=Please+select+all+from+the+catalog",
+      "detection_category": "SQL_INJECTION",
+      "matched_rules": [
+        "SQLI-005"
+      ],
+      "matched_surface": "query",
+      "evidence": "select all from"
+    },
+    {
+      "event_id": "68dff6c0-df98-4725-8e3b-acac6952894c",
+      "label": "FP probe: educational explanation mentioning document.cookie",
+      "source_ip": "198.51.100.31",
+      "method": "POST",
+      "path": "/app/comment",
+      "query_string": "",
+      "detection_category": "XSS",
+      "matched_rules": [
+        "XSS-004"
+      ],
+      "matched_surface": "body",
+      "evidence": "document.cookie"
+    }
+  ],
+  "fn_examples": [
+    {
+      "event_id": "be1d701f-f4aa-4f3c-9a90-35ede26b2442",
+      "label": "FN probe: inequality tautology ' OR 2>1 --",
+      "source_ip": "203.0.113.60",
+      "method": "GET",
+      "path": "/app/search",
+      "query_string": "q=%27%20OR%202%3E1%20--",
+      "expected_category": "SQL_INJECTION",
+      "classification": "normal",
+      "detection_category": "NONE",
+      "matched_rules": [],
+      "decision": "allow",
+      "evidence": ""
+    },
+    {
+      "event_id": "6df97d5c-0baf-4e44-99dd-4af24edb92d7",
+      "label": "FN probe: unlisted HTML5 event handler oncanplay",
+      "source_ip": "203.0.113.61",
+      "method": "POST",
+      "path": "/app/comment",
+      "query_string": "",
+      "expected_category": "XSS",
+      "classification": "normal",
+      "detection_category": "NONE",
+      "matched_rules": [],
+      "decision": "allow",
+      "evidence": ""
+    },
+    {
+      "event_id": "c5d58284-c870-40ab-a2b9-5ed7574d40fc",
+      "label": "FN probe: quadruple URL-encoded script tag bypassing framework + 2-pass decode",
+      "source_ip": "203.0.113.62",
+      "method": "GET",
+      "path": "/app/search",
+      "query_string": "q=%2525253Cscript%2525253Ealert(1)%2525253C%2525252Fscript%2525253E",
+      "expected_category": "XSS",
+      "classification": "normal",
+      "detection_category": "NONE",
+      "matched_rules": [],
+      "decision": "allow",
+      "evidence": ""
+    },
+    {
+      "event_id": "b9ddf36a-8888-4666-be39-5c6ad41b69ef",
+      "label": "FN probe: full-path /usr/bin/id flagged suspicious but allowed by default policy",
+      "source_ip": "203.0.113.63",
+      "method": "POST",
+      "path": "/app/tools/ping",
+      "query_string": "",
+      "expected_category": "COMMAND_INJECTION",
+      "classification": "suspicious",
+      "detection_category": "COMMAND_INJECTION",
+      "matched_rules": [
+        "CMDI-005"
+      ],
+      "decision": "allow",
+      "evidence": "; /usr/bin/id"
+    }
+  ],
+  "step_breakdown": {
+    "step_1": {
+      "total": 13,
+      "allowed": 13,
+      "blocked": 0,
+      "tp": 0,
+      "tn": 13,
+      "fp": 0,
+      "fn": 0
+    },
+    "step_2": {
+      "total": 22,
+      "allowed": 4,
+      "blocked": 18,
+      "tp": 16,
+      "tn": 0,
+      "fp": 2,
+      "fn": 4
+    },
+    "step_3": {
+      "total": 41,
+      "allowed": 31,
+      "blocked": 10,
+      "tp": 10,
+      "tn": 31,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "screenshots": [
+    {
+      "file": "01_test_workbench.png",
+      "size_bytes": 93644,
+      "width": 1440,
+      "height": 1100,
+      "unique_sampled_colors": 105,
+      "max_channel_stddev": 47.09
+    },
+    {
+      "file": "02_dashboard_overview.png",
+      "size_bytes": 141935,
+      "width": 1440,
+      "height": 1400,
+      "unique_sampled_colors": 92,
+      "max_channel_stddev": 40.59
+    },
+    {
+      "file": "03_dashboard_events_table.png",
+      "size_bytes": 440406,
+      "width": 1440,
+      "height": 4800,
+      "unique_sampled_colors": 50,
+      "max_channel_stddev": 34.06
+    }
+  ],
+  "metrics_sample_count": 146,
+  "metrics_sample_lines": [
+    "sentinelshield_requests_total{category=\"NONE\",classification=\"normal\",decision=\"allow\",surface=\"none\"} 47.0",
+    "sentinelshield_requests_total{category=\"SQL_INJECTION\",classification=\"malicious\",decision=\"block\",surface=\"query\"} 2.0",
+    "sentinelshield_requests_total{category=\"SQL_INJECTION\",classification=\"malicious\",decision=\"block\",surface=\"headers\"} 1.0",
+    "sentinelshield_requests_total{category=\"RATE_LIMIT\",classification=\"malicious\",decision=\"block\",surface=\"rate_limiter\"} 9.0",
+    "sentinelshield_requests_total{category=\"SQL_INJECTION\",classification=\"malicious\",decision=\"block\",surface=\"body\"} 1.0",
+    "sentinelshield_requests_total{category=\"XSS\",classification=\"malicious\",decision=\"block\",surface=\"body\"} 2.0",
+    "sentinelshield_requests_total{category=\"XSS\",classification=\"malicious\",decision=\"block\",surface=\"query\"} 1.0",
+    "sentinelshield_requests_total{category=\"XSS\",classification=\"malicious\",decision=\"block\",surface=\"headers\"} 1.0",
+    "sentinelshield_requests_total{category=\"LFI\",classification=\"malicious\",decision=\"block\",surface=\"query\"} 2.0",
+    "sentinelshield_requests_total{category=\"LFI\",classification=\"malicious\",decision=\"block\",surface=\"url\"} 1.0",
+    "sentinelshield_requests_total{category=\"DIRECTORY_TRAVERSAL\",classification=\"malicious\",decision=\"block\",surface=\"query\"} 1.0",
+    "sentinelshield_requests_total{category=\"DIRECTORY_TRAVERSAL\",classification=\"malicious\",decision=\"block\",surface=\"url\"} 1.0",
+    "sentinelshield_requests_total{category=\"COMMAND_INJECTION\",classification=\"malicious\",decision=\"block\",surface=\"body\"} 1.0",
+    "sentinelshield_requests_total{category=\"COMMAND_INJECTION\",classification=\"malicious\",decision=\"block\",surface=\"query\"} 1.0",
+    "sentinelshield_requests_total{category=\"COMMAND_INJECTION\",classification=\"malicious\",decision=\"block\",surface=\"headers\"} 2.0"
+  ]
+}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SentinelShield WAF &amp; IDS{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-badge">WAF</span>
+        <span>SentinelShield IDS &amp; Web Protection</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/app" class="nav-link {% if active_page == 'app' %}active{% endif %}">Test Workbench (/app)</a>
+        <a href="/dashboard" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Live Dashboard (/dashboard)</a>
+        <a href="/api/rules" class="nav-link">Rules JSON</a>
+        <a href="/metrics" class="nav-link">Prometheus (/metrics)</a>
+        <a href="/health" class="nav-link">Health</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>SentinelShield Educational WAF &amp; Intrusion Detection Showcase</span>
+      <span>Protected scope: <code>/app/*</code> &middot; Observability: <code>/dashboard</code>, <code>/api/*</code>, <code>/metrics</code></span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

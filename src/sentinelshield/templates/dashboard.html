@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}SentinelShield — Live Security Dashboard{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+  <div>
+    <h1>Security Operations &amp; WAF Telemetry Dashboard</h1>
+    <p class="muted">
+      Real-time overview of inspected requests, malicious &amp; suspicious detections,
+      blocked traffic by attack category, traffic trend buckets, active alerts, and flagged IPs.
+    </p>
+  </div>
+  <div class="dashboard-controls">
+    <label class="toggle-label">
+      <input type="checkbox" id="auto-refresh-toggle" checked>
+      <span>Auto-refresh (3s)</span>
+    </label>
+    <button type="button" id="refresh-now-btn" class="btn btn-primary">Refresh Now</button>
+    <span id="last-updated" class="muted">Updated: initial load</span>
+  </div>
+</section>
+
+<section class="kpi-grid" aria-label="Security KPI Summary">
+  <article class="kpi-card">
+    <span class="kpi-label">Total Requests</span>
+    <strong id="kpi-total-requests" class="kpi-value">{{ stats.total_requests }}</strong>
+  </article>
+  <article class="kpi-card kpi-allow">
+    <span class="kpi-label">Allowed Requests</span>
+    <strong id="kpi-allowed-requests" class="kpi-value">{{ stats.allowed_requests }}</strong>
+  </article>
+  <article class="kpi-card kpi-block">
+    <span class="kpi-label">Blocked Requests</span>
+    <strong id="kpi-blocked-requests" class="kpi-value">{{ stats.blocked_requests }}</strong>
+  </article>
+  <article class="kpi-card kpi-malicious">
+    <span class="kpi-label">Malicious Requests</span>
+    <strong id="kpi-malicious-requests" class="kpi-value">{{ stats.malicious_requests }}</strong>
+  </article>
+  <article class="kpi-card kpi-warn">
+    <span class="kpi-label">Suspicious Requests</span>
+    <strong id="kpi-suspicious-requests" class="kpi-value">{{ stats.suspicious_requests }}</strong>
+  </article>
+  <article class="kpi-card kpi-warn">
+    <span class="kpi-label">Flagged IPs</span>
+    <strong id="kpi-flagged-ips" class="kpi-value">{{ stats.flagged_ips_count }}</strong>
+  </article>
+  <article class="kpi-card">
+    <span class="kpi-label">Active Alerts</span>
+    <strong id="kpi-active-alerts" class="kpi-value">{{ stats.active_alerts_count }}</strong>
+  </article>
+</section>
+
+<section class="charts-grid">
+  <article class="card">
+    <div class="section-header">
+      <h2>Attack Category Distribution</h2>
+      <span class="muted">Events by detection category</span>
+    </div>
+    <div id="category-chart" class="chart-container">
+      {% if stats.category_counts %}
+        <ul class="ssr-list">
+          {% for cat, cnt in stats.category_counts.items() %}
+            <li><span>{{ cat }}</span><strong>{{ cnt }}</strong></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty-state">No attack categories recorded in the active window.</p>
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="section-header">
+      <h2>Traffic &amp; Block Trend</h2>
+      <span class="muted">Per-minute allowed vs blocked vs malicious</span>
+    </div>
+    <div id="trend-chart" class="chart-container">
+      {% if stats.traffic_trend %}
+        <ul class="ssr-list">
+          {% for bucket in stats.traffic_trend %}
+            <li>
+              <span>{{ bucket.bucket }}</span>
+              <strong>total={{ bucket.total }} / blocked={{ bucket.blocked }}</strong>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty-state">No traffic trend buckets recorded yet.</p>
+      {% endif %}
+    </div>
+  </article>
+</section>
+
+<section class="card">
+  <div class="section-header">
+    <h2>Inspection Surface Breakdown</h2>
+    <span class="muted">URL, query, headers, body, and rate limiter triggers</span>
+  </div>
+  <div id="surface-chart" class="surface-pills">
+    {% if stats.surface_counts %}
+      {% for surface, cnt in stats.surface_counts.items() %}
+        <span class="pill pill-neutral">{{ surface }}: {{ cnt }}</span>
+      {% endfor %}
+    {% else %}
+      <p class="empty-state">No inspection surface matches recorded yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="two-col-grid">
+  <article class="card">
+    <div class="section-header">
+      <h2>Repeatedly Flagged IPs</h2>
+      <span class="muted">Temporary &amp; permanent bans</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Source IP</th>
+            <th>Status</th>
+            <th>Violations</th>
+            <th>Requests</th>
+            <th>Reasons</th>
+            <th>Expires At</th>
+          </tr>
+        </thead>
+        <tbody id="flagged-ips-tbody">
+          {% if flagged_ips %}
+            {% for ip in flagged_ips %}
+              <tr>
+                <td><code>{{ ip.source_ip }}</code></td>
+                <td><span class="pill pill-block">{{ ip.status }}</span></td>
+                <td>{{ ip.violation_count }}</td>
+                <td>{{ ip.total_requests }}</td>
+                <td>{{ ip.reasons | join(", ") }}</td>
+                <td>{{ ip.expires_at or "permanent" }}</td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="6" class="empty-state">No flagged IPs currently active.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="section-header">
+      <h2>Recent Security Alerts</h2>
+      <span class="muted">Latest alert stream</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Severity</th>
+            <th>Category</th>
+            <th>Decision</th>
+            <th>Source IP</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+        <tbody id="alerts-tbody">
+          {% if alerts %}
+            {% for alert in alerts %}
+              <tr>
+                <td>{{ alert.timestamp }}</td>
+                <td><span class="pill pill-warn">{{ alert.severity }}</span></td>
+                <td>{{ alert.category }}</td>
+                <td>{{ alert.decision }}</td>
+                <td><code>{{ alert.source_ip }}</code></td>
+                <td>{{ alert.message }}</td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="6" class="empty-state">No security alerts emitted yet.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="card">
+  <div class="section-header">
+    <h2>Live Security Events</h2>
+    <div class="filter-bar">
+      <label>
+        Decision:
+        <select id="filter-decision">
+          <option value="">All</option>
+          <option value="allow">allow</option>
+          <option value="block">block</option>
+        </select>
+      </label>
+      <label>
+        Category:
+        <select id="filter-category">
+          <option value="">All</option>
+          <option value="SQL_INJECTION">SQL_INJECTION</option>
+          <option value="XSS">XSS</option>
+          <option value="LFI">LFI</option>
+          <option value="DIRECTORY_TRAVERSAL">DIRECTORY_TRAVERSAL</option>
+          <option value="COMMAND_INJECTION">COMMAND_INJECTION</option>
+          <option value="RATE_LIMIT">RATE_LIMIT</option>
+          <option value="BRUTE_FORCE">BRUTE_FORCE</option>
+          <option value="AUTOMATED_SCANNING">AUTOMATED_SCANNING</option>
+          <option value="NONE">NONE</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Source IP</th>
+          <th>Method &amp; Path</th>
+          <th>Classification</th>
+          <th>Category</th>
+          <th>Surface</th>
+          <th>Decision</th>
+          <th>Status</th>
+          <th>Evidence</th>
+        </tr>
+      </thead>
+      <tbody id="events-tbody">
+        {% if events %}
+          {% for ev in events %}
+            <tr>
+              <td>{{ ev.timestamp }}</td>
+              <td><code>{{ ev.source_ip }}</code></td>
+              <td><code>{{ ev.method }} {{ ev.path }}</code></td>
+              <td>{{ ev.classification }}</td>
+              <td>{{ ev.detection_category }}</td>
+              <td>{{ ev.matched_surface }}</td>
+              <td>
+                <span class="pill {% if ev.decision == 'block' %}pill-block{% else %}pill-allow{% endif %}">
+                  {{ ev.decision }}
+                </span>
+              </td>
+              <td>{{ ev.status_code }}</td>
+              <td class="evidence-cell">{{ ev.evidence or "-" }}</td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="9" class="empty-state">No security events recorded yet.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js" defer></script>
+{% endblock %}
