@@ -104,7 +104,13 @@ def process_simulated_request(
         repo.record_alert(alert)
         for state in limiter.get_flagged_ips():
             repo.upsert_flagged_ip(state)
-        metrics.record_request(event, duration_seconds=0.001)
+        metrics.record_request(
+            event.decision,
+            event.classification,
+            event.detection_category,
+            event.matched_surface,
+            duration_seconds=0.001,
+        )
         metrics.record_rate_limit_block(rl_decision.detection_category.value)
         metrics.record_alert(alert.severity, alert.category.value)
         return {
@@ -169,7 +175,13 @@ def process_simulated_request(
     repo.record_event(event)
     for state in limiter.get_flagged_ips():
         repo.upsert_flagged_ip(state)
-    metrics.record_request(event, duration_seconds=0.001)
+    metrics.record_request(
+        event.decision,
+        event.classification,
+        event.detection_category,
+        event.matched_surface,
+        duration_seconds=0.001,
+    )
 
     return {
         "status_code": status_code,
@@ -196,51 +208,6 @@ PRESETS = {
 
 def main() -> None:
     st.set_page_config(page_title="SentinelShield WAF & IDS", page_icon="🛡️", layout="wide")
-    st.markdown(
-        """
-        <style>
-        .stApp {
-            background: radial-gradient(circle at top right, #162238 0%, #0B1120 55%);
-        }
-        #MainMenu, footer { visibility: hidden; }
-        [data-testid="stMetric"] {
-            background: rgba(17, 24, 39, 0.85);
-            border: 1px solid rgba(56, 189, 248, 0.22);
-            border-radius: 12px;
-            padding: 14px 18px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-        }
-        [data-testid="stMetricLabel"] {
-            color: #94A3B8;
-            font-size: 0.85rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-        [data-testid="stMetricValue"] {
-            color: #F8FAFC;
-            font-weight: 700;
-        }
-        .stTabs [data-baseweb="tab-list"] {
-            gap: 8px;
-            background: rgba(17, 24, 39, 0.6);
-            padding: 6px;
-            border-radius: 10px;
-            border: 1px solid rgba(148, 163, 184, 0.15);
-        }
-        .stTabs [data-baseweb="tab"] {
-            border-radius: 8px;
-            padding: 8px 18px;
-            font-weight: 600;
-        }
-        .stTabs [aria-selected="true"] {
-            background: rgba(56, 189, 248, 0.16) !important;
-            color: #38BDF8 !important;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
     st.title("🛡️ SentinelShield — Intrusion Detection & Web Protection System")
     st.caption("Lightweight Web Application Firewall (WAF) & Security Telemetry Dashboard")
 
